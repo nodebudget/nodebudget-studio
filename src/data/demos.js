@@ -73,6 +73,7 @@ export const DEMOS = [
       { key: 'E', en: 'Interact: enter 3D shops, talk to locals, push bikes/carts, ride metro', zh: '交互：推门进 3D 堂馆、和路人摆龙门阵、推单车/摆摊车、坐地铁' },
       { key: 'C', en: 'Free Climb walls, buildings, street trees, poles & cars', zh: '全能攀爬：墙面、建筑、行道树、电线杆与车辆皆可爬' },
       { key: 'F', en: 'Drive Chengdu street cars or ride shared bicycles', zh: '上/下车驾驶成都街车，或扫码骑共享单车' },
+      { key: 'M', en: 'Hand-Painted Minimap, Landmark Pins & One-Click Street Auto-Walk (e.g. IFS Panda)', zh: '左下角手绘小地图、地标标点与一键自动寻路导航（如直奔 IFS 爬墙熊猫）' },
       { key: 'G / Tab / V', en: 'Street Stunts menu (G) · Roam Phone & Map (Tab) · Swap Avatar (V)', zh: '街头整活菜单（G）· 漫游手机地图（Tab）· 切换角色（V）' },
     ],
     gallery: [

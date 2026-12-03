@@ -1,6 +1,9 @@
 node_modules/
 dist/
 static/play/
+distribution/feedback-state.json
+distribution/community-feedback.md
+distribution/.browser-scan.tmp.json
 .DS_Store
 *.log
 .env*
