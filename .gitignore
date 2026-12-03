@@ -1,0 +1,6 @@
+node_modules/
+dist/
+static/play/
+.DS_Store
+*.log
+.env*

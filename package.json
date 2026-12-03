@@ -1,0 +1,13 @@
+{
+  "name": "nodebudget-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NodeBudget Studio — AI-Built 3D Open Worlds, Browser Games & Interactive Web Demos (studio.nodebudget.dev)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node scripts/serve.mjs",
+    "deploy": "bash scripts/deploy.sh"
+  }
+}
