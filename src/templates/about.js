@@ -3,12 +3,12 @@ import { bi, esc, renderPage } from './layout.js';
 
 export function renderAbout() {
   const body = `
-  <article style="max-width:78ch">
+  <article class="editorial-page">
     <span class="eyebrow">${bi('About NodeBudget Studio', '关于 NodeBudget Studio')}</span>
-    <h1 style="margin:0.6rem 0 0.8rem;font-size:clamp(1.75rem,3.4vw,2.45rem);line-height:1.15">
+    <h1>
       ${bi('An Open Showcase for AI-Built 3D Worlds & Browser Demos', '面向 AI 构建 3D 开放世界与浏览器 Demo 的开放展厅')}
     </h1>
-    <p style="color:var(--muted);font-size:1.03rem">
+    <p>
       ${bi(
         'NodeBudget Studio is our interactive laboratory for shipping playable WebGL2 / Three.js open worlds, cozy city simulations, and zero-install developer sandboxes. Every featured project runs directly in your browser with open source repositories and reproducible build pipelines.',
         'NodeBudget Studio 是我们用来持续发布可玩 WebGL2 / Three.js 开放世界、悠闲城市模拟与免安装交互 Demo 的专属展厅。每个核心作品均支持浏览器即开即玩并公开源码与构建管线。',
@@ -46,9 +46,9 @@ export function renderAbout() {
 
 export function render404() {
   const body = `
-  <section style="text-align:center;padding:4rem 1rem">
-    <h1 style="font-size:2.4rem;margin:0 0 0.6rem">404</h1>
-    <p style="color:var(--muted);margin:0 0 1.5rem">${bi('This demo route does not exist yet.', '这个作品页面暂时不存在。')}</p>
+  <section class="missing-page">
+    <h1>404</h1>
+    <p>${bi('This page could not be found.', '找不到这个页面。')}</p>
     <a class="btn btn-primary" href="/">${bi('Back to Studio Showcase', '返回作品展厅')}</a>
   </section>
   `;

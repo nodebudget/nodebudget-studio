@@ -1,22 +1,41 @@
 import { SITE } from '../data/demos.js';
+import { renderStudioDialogs } from './dialogs.js';
+import { brandMark, icon } from './icons.js';
+import { bi, esc, localizedLabel } from './ui.js';
 
-export function esc(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+export { bi, esc } from './ui.js';
+
+const brand = `<a class="brand" href="/">${brandMark}<span>${SITE.name}</span></a>`;
+const languages = `<div class="language" role="group" ${localizedLabel('Language', '网站语言')}>
+  <button type="button" data-set-lang="en" aria-label="English" lang="en" aria-pressed="true">EN</button>
+  <button type="button" data-set-lang="zh" aria-label="简体中文" lang="zh-CN" aria-pressed="false">CN</button>
+</div>`;
+
+function navItems(active, footer = false) {
+  const current = (key) => active === key ? ' aria-current="page"' : '';
+  return `
+    <a href="/"${current('home')}>${bi('Showcase', '作品展厅')}</a>
+    <a href="/#featured-games"${current('games')}>${bi('Games', '游戏')}</a>
+    <button type="button" data-open-dialog="in-development">${bi('Journal', '开发日志')}</button>
+    <a href="/about/"${current('about')}>${bi('About', '关于')}</a>
+    <a href="/#community">${bi('Community', '社区')}${footer ? '' : ' <span aria-hidden="true">↗</span>'}</a>
+    <a class="nav-github" href="${esc(SITE.githubOrg)}" target="_blank" rel="noopener">${icon('github')} GitHub <span aria-hidden="true">↗</span></a>`;
 }
 
-export function bi(en, zh, tag = 'span') {
-  return `<${tag} data-i18n-en>${esc(en)}</${tag}><${tag} data-i18n-zh>${esc(zh)}</${tag}>`;
-}
+const socialLinks = `<div class="social-links">
+  <a href="https://www.youtube.com/results?search_query=NodeBudget+Studio" target="_blank" rel="noopener" ${localizedLabel('Find NodeBudget Studio on YouTube', '在 YouTube 搜索 NodeBudget Studio')}>${icon('youtube')}</a>
+  <a href="https://x.com/search?q=NodeBudget%20Studio" target="_blank" rel="noopener" ${localizedLabel('Find NodeBudget Studio on X', '在 X 搜索 NodeBudget Studio')}>${icon('x')}</a>
+  <button type="button" data-open-dialog="community-updates" aria-label="Discord">${icon('discord')}</button>
+  <a href="/feed.xml" aria-label="RSS">${icon('rss')}</a>
+  <a class="footer-resource" href="/llms.txt">llms.txt</a>
+  <a class="footer-resource" href="/sitemap.xml">${bi('Sitemap', '站点地图')}</a>
+</div>`;
 
 export function renderPage({
   title,
   description,
   canonicalPath,
-  ogImage = '/media/chengdu-roam/og-chengdu-roam.jpg',
+  ogImage = '/media/studio/og-studio.jpg',
   ogType = 'website',
   keywords = [],
   jsonLd = [],
@@ -24,6 +43,7 @@ export function renderPage({
   activeNav = 'home',
   body,
 }) {
+  const homepage = canonicalPath === '/';
   const canonical = `${SITE.url}${canonicalPath}`;
   const fullOg = ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}`;
   const schemas = jsonLd
@@ -41,7 +61,7 @@ export function renderPage({
   ${keywords.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}">` : ''}
   ${noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
   <link rel="canonical" href="${esc(canonical)}">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203r2">
   <link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)} RSS" href="/feed.xml">
   <meta property="og:site_name" content="${esc(SITE.name)}">
   <meta property="og:type" content="${esc(ogType)}">
@@ -55,46 +75,32 @@ export function renderPage({
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${esc(fullOg)}">
-  <link rel="stylesheet" href="/assets/studio.css?v=20261203">
+  <link rel="stylesheet" href="/assets/studio.css?v=20261203r2">
+  ${homepage ? '<link rel="stylesheet" href="/assets/home.css?v=20261203r2">' : ''}
   ${schemas}
 </head>
-<body>
+<body${homepage ? ' class="home"' : ''}>
   <header class="site-header">
     <div class="wrap nav-row">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">NB</span>
-        <span>NodeBudget Studio</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="/" ${activeNav === 'home' ? 'aria-current="page"' : ''}>${bi('Showcase', '作品展厅')}</a>
-        <a href="/games/chengdu-roam/" ${activeNav === 'chengdu-roam' ? 'aria-current="page"' : ''}>${bi('Chengdu Roam', '蓉城漫游')}</a>
-        <a href="/about/" ${activeNav === 'about' ? 'aria-current="page"' : ''}>${bi('About', '关于平台')}</a>
-        <a href="${esc(SITE.parentUrl)}" rel="noopener">NodeBudget</a>
-        <a href="${esc(SITE.githubOrg)}" target="_blank" rel="noopener">GitHub</a>
-        <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">中文</button>
-      </nav>
+      ${brand}
+      <nav class="nav-links" ${localizedLabel('Primary', '主导航')}>${navItems(activeNav)}</nav>
+      ${languages}
     </div>
   </header>
-  <main class="wrap">
+  <main class="${homepage ? 'home-main' : 'wrap page-main'}">
     ${body}
   </main>
-  <footer class="site-footer">
-    <div class="wrap footer-row">
-      <div>
-        <strong>NodeBudget Studio</strong> · ${bi('Playable AI-built 3D worlds, games & browser labs.', 'AI 构建的 3D 开放世界、网页游戏与交互实验室。')}
-      </div>
-      <div class="footer-links">
-        <a href="/games/chengdu-roam/">${bi('Chengdu Roam', '蓉城漫游')}</a>
-        <a href="/about/">${bi('Architecture', '平台架构')}</a>
-        <a href="/llms.txt">llms.txt</a>
-        <a href="/sitemap.xml">Sitemap</a>
-        <a href="/feed.xml">RSS</a>
-        <a href="${esc(SITE.parentUrl)}" rel="noopener">nodebudget.dev</a>
-        <a href="${esc(SITE.githubOrg)}" target="_blank" rel="noopener">GitHub</a>
-      </div>
+  <footer class="wrap site-footer">
+    <div class="footer-row">
+      ${brand}
+      <p class="footer-tagline">${bi('Indie games, creative systems, and tiny big worlds.', '独立游戏、创意系统与微缩大世界。')}</p>
+      <nav class="footer-links" ${localizedLabel('Footer', '页脚导航')}>${navItems(activeNav, true)}</nav>
+      ${languages}
+      ${socialLinks}
     </div>
   </footer>
-  <script src="/assets/studio.js?v=20261203" defer></script>
+  ${renderStudioDialogs(homepage)}
+  <script src="/assets/studio.js?v=20261203r2" defer></script>
 </body>
 </html>
 `;

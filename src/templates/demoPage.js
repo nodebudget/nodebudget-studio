@@ -1,5 +1,6 @@
 import { SITE } from '../data/demos.js';
-import { bi, esc, renderPage } from './layout.js';
+import { renderPage } from './layout.js';
+import { bi, esc, localizedLabel } from './ui.js';
 
 export function renderDemoPage(demo) {
   const statsHtml = demo.stats
@@ -23,8 +24,9 @@ export function renderDemoPage(demo) {
   const galleryHtml = demo.gallery
     .map(
       (g) => `<figure class="shot-card">
-      <button type="button" class="shot-btn" data-lightbox-src="${esc(g.src)}" data-lightbox-alt="${esc(g.altEn)}" data-lightbox-cap="${esc(g.captionEn)}">
-        <img src="${esc(g.src)}" alt="${esc(g.altEn)}" width="${g.w}" height="${g.h}" loading="lazy">
+      <button type="button" class="shot-btn" data-lightbox-src="${esc(g.src)}" data-lightbox-alt-en="${esc(g.altEn)}" data-lightbox-alt-zh="${esc(g.altZh)}"
+        data-lightbox-cap-en="${esc(g.captionEn)}" data-lightbox-cap-zh="${esc(g.captionZh)}">
+        <img src="${esc(g.src)}" alt="${esc(g.altEn)}" data-alt-en="${esc(g.altEn)}" data-alt-zh="${esc(g.altZh)}" width="${g.w}" height="${g.h}" loading="lazy">
       </button>
       <figcaption>${bi(g.captionEn, g.captionZh)}</figcaption>
     </figure>`,
@@ -44,8 +46,23 @@ export function renderDemoPage(demo) {
     )
     .join('\n      ');
 
+  const singleLaunch = demo.playUrlEn === demo.playUrlZh;
+  const playButtonsHtml = singleLaunch
+    ? `<button type="button" class="btn btn-primary btn-sm" data-launch-game data-play-src="${esc(demo.playUrl)}">▶ ${bi('Play Now', '立即开玩')}</button>`
+    : `<button type="button" class="btn btn-primary btn-sm" data-launch-game data-play-src="${esc(demo.playUrlEn)}">▶ ${bi('Play (EN)', '英文版启动')}</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-launch-game data-play-src="${esc(demo.playUrlZh)}">▶ ${bi('Play (中文)', '中文版启动')}</button>`;
+  const launchHeadingEn = demo.launchHeadingEn || 'Ready to Roam Chengdu in 3D?';
+  const launchHeadingZh = demo.launchHeadingZh || '准备好漫步手绘 3D 成都了吗？';
+  const launchDescEn = demo.launchDescEn || 'Runs natively in your browser via WebGL2 + Rapier3D physics (~39.8 MB streamed). Zero installs.';
+  const launchDescZh = demo.launchDescZh || '纯浏览器 WebGL2 + Rapier 物理实时运行（约 39.8 MB 按需流式加载），无需安装。';
+  const launchCtaEn = demo.launchCtaEn || 'Launch Chengdu Roam';
+  const launchCtaZh = demo.launchCtaZh || '立即开始漫游';
+  const githubBtnHtml = demo.githubUrl
+    ? `<a class="btn btn-ghost" href="${esc(demo.githubUrl)}" target="_blank" rel="noopener">${bi('Source on GitHub', 'GitHub 源码')}</a>`
+    : '';
+
   const body = `
-  <nav class="breadcrumb" aria-label="Breadcrumb">
+  <nav class="breadcrumb" ${localizedLabel('Breadcrumb', '当前位置')}>
     <a href="/">${bi('Studio Showcase', '作品展厅')}</a>
     <span aria-hidden="true">/</span>
     <span>${bi(demo.titleEn, demo.titleZh)}</span>
@@ -59,40 +76,40 @@ export function renderDemoPage(demo) {
     <p style="margin:0;color:var(--muted);max-width:78ch">${bi(demo.shortEn, demo.shortZh)}</p>
   </header>
 
-  <section class="player-shell" aria-label="Playable game container">
+  <section class="player-shell" ${localizedLabel('Game player', '游戏窗口')}>
     <div class="player-bar">
       <div class="player-bar-title">
         <span>🎮</span>
         <span>${bi('Interactive 3D Sandbox Player', '3D 实时交互窗口')}</span>
       </div>
       <div class="player-actions">
-        <button type="button" class="btn btn-primary btn-sm" data-launch-game data-play-src="${esc(demo.playUrlEn)}">▶ ${bi('Play (EN)', '英文版启动')}</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-launch-game data-play-src="${esc(demo.playUrlZh)}">▶ ${bi('Play (中文)', '中文版启动')}</button>
+        ${playButtonsHtml}
         <button id="btn-reload" type="button" class="btn btn-ghost btn-sm" hidden>${bi('Reload', '重载')}</button>
         <button id="btn-fullscreen" type="button" class="btn btn-ghost btn-sm">⛶ ${bi('Fullscreen', '全屏')}</button>
-        <a class="btn btn-ghost btn-sm" href="${esc(demo.playUrlEn)}" target="_blank" rel="noopener">${bi('Standalone ↗', '独立窗口 ↗')}</a>
+        <a class="btn btn-ghost btn-sm" href="${esc(demo.playUrlEn)}" data-href-zh="${esc(demo.playUrlZh)}" data-href-en="${esc(demo.playUrlEn)}" target="_blank" rel="noopener">${bi('Standalone ↗', '独立窗口 ↗')}</a>
       </div>
     </div>
     <div id="game-stage" class="stage"
-         data-game-title="${esc(demo.titleEn)}"
+         data-game-title-en="${esc(demo.titleEn)}"
+         data-game-title-zh="${esc(demo.titleZh)}"
          data-src-default="${esc(demo.playUrl)}"
          data-src-en="${esc(demo.playUrlEn)}"
          data-src-zh="${esc(demo.playUrlZh)}">
       <div class="stage-facade">
-        <img src="${esc(demo.cover)}" alt="${esc(demo.titleEn)}" width="${demo.coverWidth}" height="${demo.coverHeight}" fetchpriority="high">
+        <img src="${esc(demo.cover)}" alt="" width="${demo.coverWidth}" height="${demo.coverHeight}" fetchpriority="high">
         <div class="stage-overlay">
-          <h2>${bi('Ready to Roam Chengdu in 3D?', '准备好漫步手绘 3D 成都了吗？')}</h2>
-          <p>${bi('Runs natively in your browser via WebGL2 + Rapier3D physics (~39.8 MB streamed). Zero installs.', '纯浏览器 WebGL2 + Rapier 物理实时运行（约 39.8 MB 按需流式加载），无需安装。')}</p>
+          <h2>${bi(launchHeadingEn, launchHeadingZh)}</h2>
+          <p>${bi(launchDescEn, launchDescZh)}</p>
           <div class="btn-row" style="justify-content:center">
-            <button type="button" class="btn btn-primary" data-launch-game>▶ ${bi('Launch Chengdu Roam', '立即开始漫游')}</button>
-            <a class="btn btn-ghost" href="${esc(demo.githubUrl)}" target="_blank" rel="noopener">${bi('Source on GitHub', 'GitHub 源码')}</a>
+            <button type="button" class="btn btn-primary" data-launch-game>▶ ${bi(launchCtaEn, launchCtaZh)}</button>
+            ${githubBtnHtml}
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="stats-grid" aria-label="Technical specs">
+  <section class="stats-grid" ${localizedLabel('Game details', '游戏详情')}>
     ${statsHtml}
   </section>
 
@@ -134,11 +151,11 @@ export function renderDemoPage(demo) {
     </div>
   </section>
 
-  <dialog id="shot-lightbox" class="lightbox" aria-label="Screenshot preview">
+  <dialog id="shot-lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-cap">
     <img id="lightbox-img" alt="">
     <div class="lightbox-bar">
-      <span id="lightbox-cap"></span>
-      <button id="lightbox-close" type="button" class="btn btn-ghost btn-sm">${bi('Close', '关闭')}</button>
+      <h1 id="lightbox-cap"></h1>
+      <form method="dialog"><button class="btn btn-ghost btn-sm" autofocus>${bi('Close', '关闭')}</button></form>
     </div>
   </dialog>
   `;
@@ -191,7 +208,7 @@ export function renderDemoPage(demo) {
     ogType: 'article',
     keywords: demo.keywords,
     jsonLd,
-    activeNav: demo.slug,
+    activeNav: 'games',
     body,
   });
 }

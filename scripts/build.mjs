@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEMOS, SITE } from '../src/data/demos.js';
+import { brandMark } from '../src/templates/icons.js';
 import { renderHome } from '../src/templates/home.js';
 import { renderDemoPage } from '../src/templates/demoPage.js';
 import { render404, renderAbout } from '../src/templates/about.js';
@@ -24,11 +25,8 @@ if (existsSync(resolve(ROOT, 'static'))) {
   cpSync(resolve(ROOT, 'static'), DIST, { recursive: true });
 }
 
-// 2. Favicon SVG
-writeOut(
-  'favicon.svg',
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e6b52"/><stop offset="100%" stop-color="#c85a32"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="28">NB</text></svg>`,
-);
+// 2. Favicon
+writeOut('favicon.svg', brandMark.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'));
 
 // 3. Render HTML pages
 const canonicalUrls = ['/'];

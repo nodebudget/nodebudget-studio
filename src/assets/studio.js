@@ -1,124 +1,197 @@
 (() => {
   const root = document.documentElement;
   const LANG_KEY = 'nb_studio_lang';
+  const languageButtons = document.querySelectorAll('[data-set-lang]');
 
   function detectLang() {
+    const requested = new URLSearchParams(location.search).get('lang');
+    if (requested === 'zh' || requested === 'en') return requested;
+
     try {
-      const q = new URLSearchParams(location.search).get('lang');
-      if (q === 'zh' || q === 'en') return q;
-      const saved = localStorage.getItem(LANG_KEY);
-      if (saved === 'zh' || saved === 'en') return saved;
-    } catch { /* ignore */ }
-    return 'en';
+      return localStorage.getItem(LANG_KEY) === 'zh' ? 'zh' : 'en';
+    } catch {
+      return 'en';
+    }
   }
 
   function applyLang(lang) {
     root.dataset.lang = lang;
     root.lang = lang === 'zh' ? 'zh-CN' : 'en';
-    try { localStorage.setItem(LANG_KEY, lang); } catch { /* ignore */ }
-    const btn = document.getElementById('lang-toggle');
-    if (btn) btn.textContent = lang === 'zh' ? 'EN' : '中文';
+    try { localStorage.setItem(LANG_KEY, lang); } catch { /* Storage can be unavailable. */ }
+
+    for (const button of languageButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.setLang === lang));
+    }
+    for (const attr of ['aria-label', 'href', 'alt']) {
+      const key = attr === 'aria-label' ? 'label' : attr;
+      for (const element of document.querySelectorAll(`[data-${key}-${lang}]`)) {
+        element.setAttribute(attr, element.getAttribute(`data-${key}-${lang}`));
+      }
+    }
   }
 
   applyLang(detectLang());
+  for (const button of languageButtons) {
+    button.addEventListener('click', () => applyLang(button.dataset.setLang));
+  }
 
-  document.getElementById('lang-toggle')?.addEventListener('click', () => {
-    applyLang(root.dataset.lang === 'zh' ? 'en' : 'zh');
-  });
+  // Native dialogs supply focus containment, keyboard dismissal and focus restoration.
+  const development = document.getElementById('in-development');
+  const developmentSubject = development.querySelector('[data-dialog-subject]');
+  const developmentNotes = development.querySelectorAll('[data-development-note]');
+  for (const button of document.querySelectorAll('[data-open-dialog]')) {
+    button.addEventListener('click', () => {
+      const dialog = document.getElementById(button.dataset.openDialog);
+      if (dialog === development) {
+        const isGame = Boolean(button.dataset.subjectEn);
+        developmentSubject.querySelector('[data-i18n-en]').textContent = button.dataset.subjectEn || 'Dev Journal';
+        developmentSubject.querySelector('[data-i18n-zh]').textContent = button.dataset.subjectZh || '开发日志';
+        for (const note of developmentNotes) {
+          note.hidden = note.dataset.developmentNote !== (isGame ? 'game' : 'journal');
+        }
+      }
+      dialog?.showModal();
+    });
+  }
 
-  // Homepage category filter & search
-  const cards = [...document.querySelectorAll('[data-demo-card]')];
-  const pills = [...document.querySelectorAll('[data-filter-cat]')];
-  const searchInput = document.getElementById('demo-search');
-  let activeCat = 'all';
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    function outside(event, dialog) {
+      const rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom;
+    }
 
-  function applyFilter() {
-    const q = (searchInput?.value || '').trim().toLowerCase();
-    for (const card of cards) {
-      const tags = (card.getAttribute('data-tags') || '').split(',');
-      const hay = (card.getAttribute('data-search') || '').toLowerCase();
-      const catOk = activeCat === 'all' || tags.includes(activeCat);
-      const qOk = !q || hay.includes(q);
-      card.classList.toggle('hidden', !(catOk && qOk));
+    for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (event) => {
+        pressedOutside = event.isPrimary && event.button === 0 && outside(event, dialog);
+      });
+      dialog.addEventListener('pointercancel', () => { pressedOutside = false; });
+      dialog.addEventListener('pointerup', (event) => {
+        if (pressedOutside && event.isPrimary && outside(event, dialog)) dialog.close();
+        pressedOutside = false;
+      });
     }
   }
 
-  for (const pill of pills) {
-    pill.addEventListener('click', () => {
-      activeCat = pill.getAttribute('data-filter-cat') || 'all';
-      for (const p of pills) p.setAttribute('aria-pressed', String(p === pill));
-      applyFilter();
-    });
-  }
-  searchInput?.addEventListener('input', applyFilter);
+  const track = document.getElementById('game-track');
+  if (track) {
+    const slides = [...track.children];
+    const arrows = document.querySelectorAll('[data-games-step]');
+    const markers = document.querySelectorAll('[data-games-page]');
+    const status = document.querySelector('[data-games-status]');
+    let settledPage = 0;
+    let frame;
+    let settleTimer;
 
-  // Click-to-Play Sandboxed Iframe Player
+    function slideOffset(index) {
+      return slides[index].getBoundingClientRect().left - track.getBoundingClientRect().left;
+    }
+
+    function nearestPage() {
+      return slides.reduce((nearest, _, index) =>
+        Math.abs(slideOffset(index)) < Math.abs(slideOffset(nearest)) ? index : nearest, 0);
+    }
+
+    function markPage(index) {
+      markers.forEach((marker, page) => {
+        if (page === index) marker.setAttribute('aria-current', 'true');
+        else marker.removeAttribute('aria-current');
+      });
+    }
+
+    function settle() {
+      const page = nearestPage();
+      markPage(page);
+      for (const arrow of arrows) {
+        const target = page + Number(arrow.dataset.gamesStep);
+        arrow.setAttribute('aria-disabled', String(target < 0 || target >= slides.length));
+      }
+      if (settledPage !== page) status.textContent = slides[page].getAttribute('aria-label');
+      settledPage = page;
+    }
+
+    function goTo(page) {
+      markPage(page);
+      track.scrollBy({ left: slideOffset(page) });
+    }
+
+    for (const arrow of arrows) {
+      arrow.addEventListener('click', () => {
+        if (arrow.getAttribute('aria-disabled') !== 'true') goTo(settledPage + Number(arrow.dataset.gamesStep));
+      });
+    }
+    for (const marker of markers) {
+      marker.addEventListener('click', () => goTo(Number(marker.dataset.gamesPage)));
+    }
+
+    if ('onscrollend' in track) track.addEventListener('scrollend', settle);
+    track.addEventListener('scroll', () => {
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = undefined;
+          markPage(nearestPage());
+        });
+      }
+      if (!('onscrollend' in track)) {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(settle, 120);
+      }
+    }, { passive: true });
+
+    settle();
+  }
+
+  // Click-to-play game facade
   const stage = document.getElementById('game-stage');
-  const launchBtns = [...document.querySelectorAll('[data-launch-game]')];
-  const fsBtn = document.getElementById('btn-fullscreen');
-  const reloadBtn = document.getElementById('btn-reload');
-  let activeIframe = null;
-  let activeSrc = '';
+  const reload = document.getElementById('btn-reload');
+  let activeSrc;
 
   function mountIframe(src) {
-    if (!stage) return;
     activeSrc = src;
-    stage.innerHTML = '';
     const iframe = document.createElement('iframe');
     iframe.src = src;
-    iframe.title = stage.getAttribute('data-game-title') || 'Playable 3D Demo';
+    iframe.title = stage.getAttribute(`data-game-title-${root.dataset.lang}`);
     iframe.allow = 'fullscreen; pointer-lock; autoplay; gamepad; clipboard-read; clipboard-write';
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock');
     iframe.setAttribute('allowfullscreen', '');
-    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.addEventListener('load', () => {
-      try { iframe.focus(); } catch { /* ignore */ }
+      if (iframe.isConnected) iframe.focus();
     });
-    stage.append(iframe);
-    activeIframe = iframe;
-    if (reloadBtn) reloadBtn.hidden = false;
-    try { iframe.focus(); } catch { /* ignore */ }
+    stage.replaceChildren(iframe);
+    reload.hidden = false;
+    iframe.focus();
   }
 
-  for (const btn of launchBtns) {
-    btn.addEventListener('click', () => {
-      const explicit = btn.getAttribute('data-play-src');
-      const fallback = root.dataset.lang === 'zh'
-        ? stage?.getAttribute('data-src-zh')
-        : stage?.getAttribute('data-src-en');
-      const url = explicit || fallback || stage?.getAttribute('data-src-default');
-      if (url) mountIframe(url);
+  for (const button of document.querySelectorAll('[data-launch-game]')) {
+    button.addEventListener('click', () => {
+      const src = button.dataset.playSrc || stage.getAttribute(`data-src-${root.dataset.lang}`) || stage.dataset.srcDefault;
+      if (src) mountIframe(src);
     });
   }
 
-  reloadBtn?.addEventListener('click', () => {
+  reload?.addEventListener('click', () => {
     if (activeSrc) mountIframe(activeSrc);
   });
 
-  fsBtn?.addEventListener('click', () => {
-    const target = activeIframe || stage;
-    if (!target) return;
+  document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
     } else {
-      (stage?.requestFullscreen || target.requestFullscreen)?.call(stage || target)?.catch(() => {});
+      stage.requestFullscreen?.().catch(() => {});
     }
   });
 
-  // Native <dialog> screenshot lightbox
   const lightbox = document.getElementById('shot-lightbox');
-  const lightImg = document.getElementById('lightbox-img');
-  const lightCap = document.getElementById('lightbox-cap');
-  document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!lightbox || !lightImg || !lightCap) return;
-      lightImg.src = btn.getAttribute('data-lightbox-src') || '';
-      lightImg.alt = btn.getAttribute('data-lightbox-alt') || '';
-      lightCap.textContent = btn.getAttribute('data-lightbox-cap') || '';
+  for (const button of document.querySelectorAll('[data-lightbox-src]')) {
+    button.addEventListener('click', () => {
+      const lang = root.dataset.lang;
+      const image = document.getElementById('lightbox-img');
+      image.src = button.dataset.lightboxSrc;
+      image.alt = button.getAttribute(`data-lightbox-alt-${lang}`);
+      document.getElementById('lightbox-cap').textContent = button.getAttribute(`data-lightbox-cap-${lang}`);
       lightbox.showModal();
     });
-  });
-  document.getElementById('lightbox-close')?.addEventListener('click', () => lightbox?.close());
-  lightbox?.addEventListener('click', (e) => {
-    if (e.target === lightbox) lightbox.close();
-  });
+  }
 })();
