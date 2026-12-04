@@ -15,7 +15,7 @@ function navItems(active, footer = false) {
   const current = (key) => active === key ? ' aria-current="page"' : '';
   return `
     <a href="/"${current('home')}>${bi('Showcase', '作品展厅')}</a>
-    <a href="/#featured-games"${current('games')}>${bi('Games', '游戏')}</a>
+    <a href="/games/"${current('games')}>${bi('Games', '游戏')}</a>
     <button type="button" data-open-dialog="in-development">${bi('Journal', '开发日志')}</button>
     <a href="/about/"${current('about')}>${bi('About', '关于')}</a>
     <a href="/#community">${bi('Community', '社区')}${footer ? '' : ' <span aria-hidden="true">↗</span>'}</a>
@@ -41,9 +41,13 @@ export function renderPage({
   jsonLd = [],
   noindex = false,
   activeNav = 'home',
+  extraStyles = [],
+  extraScript,
+  miniLabs = false,
   body,
 }) {
   const homepage = canonicalPath === '/';
+  const editorial = extraStyles.length > 0;
   const canonical = `${SITE.url}${canonicalPath}`;
   const fullOg = ogImage.startsWith('http') ? ogImage : `${SITE.url}${ogImage}`;
   const schemas = jsonLd
@@ -61,7 +65,7 @@ export function renderPage({
   ${keywords.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}">` : ''}
   ${noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
   <link rel="canonical" href="${esc(canonical)}">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261203r2">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261204r1">
   <link rel="alternate" type="application/rss+xml" title="${esc(SITE.name)} RSS" href="/feed.xml">
   <meta property="og:site_name" content="${esc(SITE.name)}">
   <meta property="og:type" content="${esc(ogType)}">
@@ -75,11 +79,12 @@ export function renderPage({
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${esc(fullOg)}">
-  <link rel="stylesheet" href="/assets/studio.css?v=20261203r2">
-  ${homepage ? '<link rel="stylesheet" href="/assets/home.css?v=20261203r2">' : ''}
+  <link rel="stylesheet" href="/assets/studio.css?v=20261204r1">
+  ${homepage ? '<link rel="stylesheet" href="/assets/home.css?v=20261204r1">' : ''}
+  ${extraStyles.map((name) => `<link rel="stylesheet" href="/assets/${esc(name)}.css?v=20261204r1">`).join('\n  ')}
   ${schemas}
 </head>
-<body${homepage ? ' class="home"' : ''}>
+<body${homepage ? ' class="home"' : editorial ? ' class="studio-editorial"' : ''}>
   <header class="site-header">
     <div class="wrap nav-row">
       ${brand}
@@ -87,7 +92,7 @@ export function renderPage({
       ${languages}
     </div>
   </header>
-  <main class="${homepage ? 'home-main' : 'wrap page-main'}">
+  <main class="${homepage ? 'home-main' : editorial ? 'editorial-main' : 'wrap page-main'}">
     ${body}
   </main>
   <footer class="wrap site-footer">
@@ -99,8 +104,9 @@ export function renderPage({
       ${socialLinks}
     </div>
   </footer>
-  ${renderStudioDialogs(homepage)}
-  <script src="/assets/studio.js?v=20261203r2" defer></script>
+  ${renderStudioDialogs(homepage || miniLabs)}
+  <script src="/assets/studio.js?v=20261204r1" defer></script>
+  ${extraScript ? `<script src="/assets/${esc(extraScript)}.js?v=20261204r1" defer></script>` : ''}
 </body>
 </html>
 `;

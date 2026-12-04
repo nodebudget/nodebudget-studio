@@ -63,7 +63,7 @@ export function renderDemoPage(demo) {
 
   const body = `
   <nav class="breadcrumb" ${localizedLabel('Breadcrumb', '当前位置')}>
-    <a href="/">${bi('Studio Showcase', '作品展厅')}</a>
+    <a href="/games/">← ${bi('Games', '游戏')}</a>
     <span aria-hidden="true">/</span>
     <span>${bi(demo.titleEn, demo.titleZh)}</span>
   </nav>
@@ -185,7 +185,7 @@ export function renderDemoPage(demo) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+        { '@type': 'ListItem', position: 1, name: 'Games', item: `${SITE.url}/games/` },
         { '@type': 'ListItem', position: 2, name: demo.titleEn, item: pageUrl },
       ],
     },

@@ -1,64 +1,99 @@
+import { manifesto, milestones, team } from '../data/about.js';
+import { media } from '../data/catalog.js';
 import { SITE } from '../data/demos.js';
-import { bi, esc, renderPage } from './layout.js';
+import { art, communityBanner, eyebrow, sectionTitle } from './editorial.js';
+import { icon } from './icons.js';
+import { renderPage } from './layout.js';
+import { bi, esc } from './ui.js';
 
-export function renderAbout() {
-  const body = `
-  <article class="editorial-page">
-    <span class="eyebrow">${bi('About NodeBudget Studio', '关于 NodeBudget Studio')}</span>
-    <h1>
-      ${bi('An Open Showcase for AI-Built 3D Worlds & Browser Demos', '面向 AI 构建 3D 开放世界与浏览器 Demo 的开放展厅')}
-    </h1>
-    <p>
-      ${bi(
-        'NodeBudget Studio is our interactive laboratory for shipping playable WebGL2 / Three.js open worlds, cozy city simulations, and zero-install developer sandboxes. Every featured project runs directly in your browser with open source repositories and reproducible build pipelines.',
-        'NodeBudget Studio 是我们用来持续发布可玩 WebGL2 / Three.js 开放世界、悠闲城市模拟与免安装交互 Demo 的专属展厅。每个核心作品均支持浏览器即开即玩并公开源码与构建管线。',
-      )}
-    </p>
+const intro = [
+  'NodeBudget Studio is an indie game studio crafting creative, systemic experiences — compact worlds full of interlocking systems, emergent stories, and a sense of discovery.',
+  'NodeBudget Studio 是一家独立游戏工作室。我们让层层相扣的系统和自然发生的故事住进小巧的世界，留出空间给玩家探索。',
+];
 
-    <section class="section-block">
-      <h2>${bi('Why Click-to-Play Sandboxed Iframes?', '平台为什么采用“点击启动沙盒 iframe + 独立直开”？')}</h2>
-      <ul class="bullets">
-        <li>${bi('Full Runtime Isolation: each demo keeps its own WebGL context, Rapier/WASM heap, CSS scope, and WebAudio graph so heterogeneous engines never collide.', '多引擎彻底隔离：每个作品独享 WebGL 上下文、WASM 内存、样式作用域与音频总线，方便未来持续接入不同引擎的 Demo。')}</li>
-        <li>${bi('Instant SEO & Core Web Vitals: search engines and visitors load rich static HTML, screenshots, controls, and JSON-LD in under a second before opting into 3D asset downloads.', '兼顾极速首屏与 SEO：静态详情页秒开并完整承载图文、操作说明与结构化数据，点击后再按需拉取 3D 资源。')}</li>
-        <li>${bi('Zero-Compromise Controls: iframes explicitly grant fullscreen, pointer-lock, autoplay, and gamepad permissions—plus one-click standalone launch.', '完整交互权限：显式放行全屏、指针锁定、音频与手柄权限，同时保留新窗口纯享直开入口。')}</li>
-      </ul>
-    </section>
-
-    <section class="section-block">
-      <h2>${bi('Links & Ecosystem', '生态链接')}</h2>
+function hero() {
+  return `<section class="editorial-hero about-hero" aria-labelledby="about-title">
+    ${art(media('about-hero-camp'), [1376, 768], { className: 'editorial-hero-art', priority: true })}
+    <div class="wrap editorial-hero-inner">
+      ${eyebrow('About the Studio', '关于工作室')}
+      <h1 id="about-title">${bi('We Build', '我们创造')} <span class="editorial-accent">${bi('Small Systemic Worlds.', '精巧的系统世界。')}</span></h1>
+      <p>${bi(...intro)}</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="/games/chengdu-roam/">▶ ${bi('Play Chengdu Roam', '试玩蓉城漫游')}</a>
-        <a class="btn btn-ghost" href="${esc(SITE.githubOrg)}" target="_blank" rel="noopener">GitHub @nodebudget</a>
-        <a class="btn btn-ghost" href="${esc(SITE.parentUrl)}" rel="noopener">NodeBudget.dev</a>
+        <a class="btn btn-primary" href="/games/">${icon('play')}${bi('Explore Our Games', '探索我们的游戏')}</a>
+        <a class="btn btn-ghost" href="#our-story">${bi('Our Story', '我们的故事')}</a>
       </div>
-    </section>
-  </article>
-  `;
-
-  return renderPage({
-    title: `About — ${SITE.name}`,
-    description: SITE.descriptionEn,
-    canonicalPath: '/about/',
-    activeNav: 'about',
-    body,
-  });
+    </div>
+  </section>`;
 }
 
-export function render404() {
-  const body = `
-  <section class="missing-page">
-    <h1>404</h1>
-    <p>${bi('This page could not be found.', '找不到这个页面。')}</p>
-    <a class="btn btn-primary" href="/">${bi('Back to Studio Showcase', '返回作品展厅')}</a>
-  </section>
-  `;
+function story() {
+  return `<section id="our-story" class="about-row about-story">
+    ${sectionTitle(['Our Story', '我们的故事'], ['A Tiny Team with a Big Curiosity.', '小团队，大好奇心。'])}
+    <p>${bi(
+      'NodeBudget Studio began from a simple idea: that small, focused worlds can create big, lasting experiences. We’re a team of game creators, system tinkerers, and world-builders who love turning ideas, rules, and little interactions into living, playful worlds. We stay small and independent so we can move fast, experiment freely, and make the games we genuinely want to play.',
+      'NodeBudget Studio 源于一个简单的想法：小而专注的世界，也能带来久久难忘的体验。我们做游戏、琢磨系统、搭建世界，喜欢把点子、规则和小互动变成有生气的玩法。保持小规模与独立，让我们能快速行动、自由实验，做出自己也真心想玩的游戏。',
+    )}</p>
+  </section>`;
+}
 
+function principles() {
+  return `<section class="about-row about-manifesto">
+    ${sectionTitle(['Our Manifesto', '我们的宣言'], ['The Principles That Guide Us.', '我们遵循的原则。'])}
+    <ul class="about-five">${manifesto.map(([shape, title, description]) => `<li class="about-principle glass-panel">
+      <span class="about-principle-icon ${shape}">${icon(shape)}</span><h3>${bi(...title)}</h3><p>${bi(...description)}</p>
+    </li>`).join('')}</ul>
+  </section>`;
+}
+
+function journey() {
+  return `<section class="about-row about-journey">
+    ${sectionTitle(['Our Journey', '我们的历程'], ['Key Milestones.', '重要里程碑。'],
+      ['A short history of NodeBudget Studio, from a small idea to a growing indie studio.', '从一个小小的想法，到逐渐成长的独立工作室。'])}
+    <ol class="about-five about-timeline">${milestones.map(([year, image, size, title, description]) => `<li>
+      <div class="about-milestone glass-panel">${art(media(image), size)}<div><time datetime="${year}">${year}</time>
+        <h3>${bi(...title)}</h3><p>${bi(...description)}</p></div></div>
+    </li>`).join('')}</ol>
+  </section>`;
+}
+
+function teamSection() {
+  return `<section class="about-row about-team">
+    ${sectionTitle(['The Team', '团队'], ['A Small, Focused Team.', '小而专注的团队。'],
+      ['A compact group of creators wearing multiple hats, united by a love for systemic worlds.', '一群身兼多职的创作者，因为喜欢系统驱动的世界走到一起。'])}
+    <div class="about-team-grid">${team.map(([shape, image, title, description]) => `<article class="about-team-card glass-panel">
+      ${art(media(image), [900, 502])}<div><h3>${icon(shape)}${bi(...title)}</h3><p>${bi(...description)}</p></div>
+    </article>`).join('')}</div>
+  </section>`;
+}
+
+function banners() {
+  return `<div class="about-banners">
+    <section class="about-open glass-panel">
+      ${art(media('about-oss-crystal'), [700, 700], { className: 'about-crystal' })}
+      <div class="about-open-heading"><span class="about-github">${icon('github')}</span>
+        ${sectionTitle(['Open Source & Collaboration', '开源与协作'], ['Build, Tinker, and Create Together.', '一起动手，一起创造。'],
+          ['We believe in an open, friendly indie ecosystem. We open-source select tools, experiments, and game modules, and welcome contributions and ideas from fellow creators and players.',
+            '我们相信开放、友好的独立游戏生态。我们会公开部分工具、实验与游戏模块，也欢迎创作者和玩家带来贡献和新点子。'])}
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="${esc(SITE.githubOrg)}" target="_blank" rel="noopener">${icon('github')}${bi('Visit Our GitHub ↗', '访问 GitHub ↗')}</a>
+        <button type="button" class="btn btn-ghost" data-open-dialog="community-updates">${icon('book')}${bi('Contribute Guide', '贡献指南')}</button>
+      </div>
+    </section>
+    ${communityBanner({ compact: true })}
+  </div>`;
+}
+
+export function renderAbout() {
+  const body = `${hero()}<div class="wrap about-content">${story()}${principles()}${journey()}${teamSection()}${banners()}</div>`;
   return renderPage({
-    title: `404 — ${SITE.name}`,
-    description: 'Page not found',
-    canonicalPath: '/404.html',
-    noindex: true,
-    activeNav: '',
+    title: `About — ${SITE.name}`, description: intro[0], canonicalPath: '/about/',
+    activeNav: 'about', extraStyles: ['editorial', 'about'],
+    jsonLd: [{
+      '@context': 'https://schema.org', '@type': 'AboutPage', name: `About ${SITE.name}`,
+      url: SITE.url + '/about/', description: intro[0], inLanguage: ['en', 'zh-CN'],
+      mainEntity: { '@type': 'Organization', name: SITE.name, url: SITE.url, sameAs: [SITE.githubOrg] },
+    }],
     body,
   });
 }

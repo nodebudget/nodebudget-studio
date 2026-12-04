@@ -1,0 +1,149 @@
+.island-backdrop {
+  position: absolute; inset: 0 0 auto; height: clamp(260px, 37vw, 550px); pointer-events: none;
+  background: linear-gradient(0deg, #1d1d22 0%, #17182036 40%, #17182088 100%),
+    linear-gradient(90deg, #17171ad9 2%, #17171a22 49%, #17171a80 100%),
+    url("/media/studio/hero-cloudward-isle.webp") 60% 48% / cover no-repeat;
+}
+.island-page { position: relative; display: grid; gap: clamp(0.78rem, 1.25vw, 1.4rem); padding-block: clamp(3.35rem, 4.75vw, 5rem) 0.75rem; }
+.island-hero { padding-inline: clamp(0.3rem, 1vw, 1rem); }
+.island-hero .breadcrumb { margin-bottom: 0.18rem; align-items: center; font-size: 0.76rem; }
+.island-hero .breadcrumb a { display: inline-flex; align-items: center; gap: 0.3em; text-decoration: none; color: var(--ink); }
+.island-stage { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.87fr) minmax(0, 1fr); align-items: stretch; gap: clamp(0.7rem, 1.2vw, 1.2rem); }
+.island-title { align-self: center; }
+.island-title h1 { margin-top: 0.17em; font-size: clamp(1.9rem, 3.55vw, 3.65rem); line-height: 1.01; text-wrap: initial; }
+.island-genre { font-style: italic; font-size: clamp(0.88rem, 1.26vw, 1.25rem); }
+.island-title p { max-width: 48ch; margin: 0.55em 0 1em; }
+.island-title .btn-row { gap: 0.35rem; }
+.island-title .btn { padding: 0.4rem clamp(0.52rem, 0.8vw, 0.92rem); font-size: clamp(0.67rem, 0.83vw, 0.83rem); }
+.island-title time { font-size: 0.84em; color: var(--editorial-muted); }
+.island-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.8rem; margin-block-start: 0.95rem; color: #e5e2ed; font-size: 0.71rem; }
+.island-status-icons { display: inline-flex; padding-inline-start: 0.22rem; }
+.island-status-icons > span {
+  display: grid; place-items: center; width: 1.42rem; aspect-ratio: 1; margin-inline-start: -0.22rem;
+  border: 1px solid #fffacb; border-radius: 50%; background: linear-gradient(135deg, #f7dea3, #83a44b);
+  box-shadow: inset 0 0 0 2px #fff3; color: #192421;
+}
+.island-status-icons > span:nth-child(2) { background: linear-gradient(135deg, #fed4b2, #e38362); }
+.island-status-icons > span:nth-child(3) { background: linear-gradient(135deg, #e2d3fc, #877cd9); }
+.island-status-icons > span:nth-child(4) { background: linear-gradient(135deg, #ffdead, #cc9d46); }
+
+.island-preview {
+  display: grid; place-items: center; position: relative; isolation: isolate; align-self: center;
+  aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; padding: 0;
+}
+.island-preview img {
+  position: absolute; z-index: -1; width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.34); transform-origin: right 37%;
+}
+.island-preview iframe { width: 100%; height: 100%; border: 0; display: block; }
+.island-preview-launch {
+  position: relative; z-index: 1; display: grid; place-items: center; gap: 0.7rem;
+  border: 0; background: none; color: inherit; cursor: pointer; padding: 0;
+}
+.island-stage-wrap { align-self: center; min-width: 0; }
+.island-stage-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem; margin-top: 0.45rem; }
+.island-preview-play {
+  display: grid; place-items: center; width: clamp(52px, 5vw, 76px); aspect-ratio: 1; border: 2px solid #fffce2;
+  border-radius: 50%; background: #2420147a; color: #fff; backdrop-filter: blur(4px); font-size: 1.8rem;
+}
+.island-preview:hover .island-preview-play { background: var(--accent); color: var(--accent-ink); }
+.island-video-bar {
+  position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: clamp(0.35rem, 0.75vw, 0.75rem);
+  padding: 1rem 0.7rem 0.32rem; color: #fff; background: linear-gradient(transparent, #161622e9);
+  font-size: clamp(0.63rem, 0.78vw, 0.8rem); white-space: nowrap;
+}
+.island-video-progress { position: relative; flex: 1; height: 2px; border-radius: 2px; background: #fff6; }
+.island-video-progress::before { content: ""; display: block; width: 12%; height: 100%; background: #ffffffe0; }
+
+.island-specs { padding: clamp(0.55rem, 0.85vw, 0.9rem); background: #191d24a8; font-size: clamp(0.69rem, 0.81vw, 0.87rem); }
+.island-spec-title { display: flex; align-items: center; gap: 0.62rem; padding-bottom: 0.57rem; }
+.island-spec-title img { width: clamp(40px, 4vw, 57px); aspect-ratio: 1.1; object-fit: cover; border-radius: 0.42rem; }
+.island-spec-title strong { display: block; font-size: clamp(0.93rem, 1.2vw, 1.2rem); letter-spacing: -0.025em; }
+.island-spec-title p { font-size: inherit; }
+.island-specs dl { display: grid; gap: 0; margin: 0; }
+.island-specs dl > div { display: flex; align-items: start; justify-content: space-between; gap: 0.3rem; padding-block: 0.34rem; border-top: 1px solid #fff2; }
+.island-specs dt { display: flex; align-items: center; gap: 0.45em; }
+.island-specs dt .icon { width: 1.21em; height: 1.21em; }
+.island-specs dd { margin: 0; text-align: end; color: #e5e2ec; }
+.island-release, .island-tag {
+  display: inline-flex; gap: 0.3em; align-items: center; border-radius: 999px; padding: 0.1em 0.55em; font-size: 0.88em;
+}
+.island-release { background: var(--accent); color: var(--accent-ink); font-weight: 730; white-space: nowrap; }
+.island-tag { border: 1px solid #fff3; background: #fff1; }
+.island-tags { display: flex; flex-wrap: wrap; gap: 0.19rem; justify-content: end; }
+
+.island-gallery {
+  display: grid; grid-template-columns: minmax(10.4rem, 19%) auto minmax(0, 1fr) auto; align-items: center;
+  gap: 0.42rem; padding: 0.65rem 0.4rem; border-block: 1px solid #fff2;
+}
+.island-gallery .editorial-heading { align-self: start; }
+.island-gallery .editorial-heading h2 { font-size: clamp(1.14rem, 1.65vw, 1.65rem); }
+.island-shots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.45rem; }
+.island-shot { position: relative; padding: 0; aspect-ratio: 1.76; min-width: 0; cursor: pointer; }
+.island-shot img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.island-shot[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.island-shot-marker {
+  display: none; place-items: center; position: absolute; inset: auto 0.3rem 0.3rem auto; width: 1.5rem; aspect-ratio: 1;
+  border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 0.75rem;
+}
+.island-shot:is(:hover, [aria-current="true"]) .island-shot-marker { display: grid; }
+.island-gallery .lightbox { width: max-content; }
+.island-gallery .lightbox-bar h2 { font-size: 0.95rem; line-height: 1.3; }
+.island-features .editorial-heading { padding-inline: 0.45rem; margin-bottom: 0.5rem; }
+.island-feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.48rem, 0.8vw, 0.95rem); }
+.island-feature { overflow: hidden; background: linear-gradient(115deg, #414046, #302e36); }
+.island-feature:first-child img { object-position: center 37%; }
+.island-feature img { width: 100%; height: auto; aspect-ratio: 2.75; object-fit: cover; object-position: center 49%; }
+.island-feature-copy { position: relative; padding: 0.6rem 0.8rem 0.67rem; }
+.island-feature-icon {
+  position: absolute; inset: auto auto calc(100% - 0.38rem) 0.75rem; display: grid; place-items: center; width: 2rem; aspect-ratio: 1;
+  color: #e9edaa; background: #2f3325dc; border: 1px solid #e6e6bd8c; border-radius: 50%;
+}
+.island-feature-copy p { margin-top: 0.25em; font-size: clamp(0.7rem, 0.86vw, 0.88rem); }
+.island-journal {
+  display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.2fr) auto; gap: clamp(0.6rem, 1.08vw, 1.1rem);
+  align-items: center; padding: clamp(0.65rem, 1.1vw, 1.1rem); border-radius: 18px;
+  background: var(--clouds) right bottom / 100% 125% no-repeat, linear-gradient(110deg, #31283f, #2d2b43 52%, #3d3671);
+}
+.island-journal .editorial-heading { padding-inline-end: 0.5rem; border-inline-end: 1px solid #fff3; }
+.island-journal .editorial-heading h2 { font-size: clamp(1.15rem, 1.64vw, 1.65rem); }
+.island-journal .editorial-heading p { font-size: clamp(0.65rem, 0.8vw, 0.85rem); }
+.island-journal-entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.42rem; }
+.island-devlog {
+  display: grid; grid-template-columns: minmax(0, 35%) minmax(0, 1fr); gap: 0.42rem; align-items: center;
+  min-height: 4.1rem; padding: 0.24rem; text-align: left; cursor: pointer; background: #a097cb18;
+}
+.island-devlog:hover { border-color: var(--accent); }
+.island-devlog img { width: 100%; height: 100%; object-fit: cover; border-radius: 0.62rem; }
+.island-devlog strong, .island-devlog small { display: block; line-height: 1.22; }
+.island-devlog strong { font-size: clamp(0.68rem, 0.86vw, 0.9rem); }
+.island-devlog small { font-size: clamp(0.63rem, 0.76vw, 0.8rem); color: #ddd7e6; }
+.island-devlog-new { display: inline-block; padding: 0.1em 0.55em; border-radius: 99px; background: var(--accent); color: var(--accent-ink); text-transform: uppercase; font-size: 0.54rem; font-weight: 800; }
+
+@media (max-width: 1080px) {
+  .island-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .island-specs { grid-column: 1 / -1; }
+  .island-specs dl { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+  .island-journal { grid-template-columns: minmax(0, 1fr) auto; }
+  .island-journal-entries { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 760px) {
+  .island-page { padding-top: 0.85rem; }
+  .island-hero { padding: 0; }
+  .island-stage, .island-specs dl { grid-template-columns: minmax(0, 1fr); }
+  .island-title h1 { font-size: clamp(2.1rem, 9vw, 3.55rem); }
+  .island-gallery { grid-template-columns: auto minmax(0, 1fr) auto; padding-inline: 0; }
+  .island-gallery .editorial-heading { grid-column: 1 / -1; }
+  .island-shots {
+    grid-auto-columns: minmax(7rem, 48%); overflow-x: auto; padding: 3px;
+    overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin;
+  }
+  .island-shot { scroll-snap-align: start; }
+  .island-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .island-journal { grid-template-columns: minmax(0, 1fr); }
+  .island-journal .editorial-heading { border: 0; padding: 0; }
+  .island-journal-entries { grid-template-columns: minmax(0, 1fr); }
+  .island-devlog { grid-template-columns: 4.8rem minmax(0, 1fr); min-height: 3.5rem; }
+  .island-devlog img { max-height: 3.3rem; }
+  .island-journal > .btn { justify-self: start; }
+}

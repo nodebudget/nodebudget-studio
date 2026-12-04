@@ -1,3 +1,5 @@
+import { VOXEL_DEMOS } from './demos-voxel.js';
+
 export const SITE = {
   name: 'NodeBudget Studio',
   taglineEn: 'Playable AI-Built 3D Open Worlds, Browser Games & Interactive Labs',
@@ -11,7 +13,7 @@ export const SITE = {
   githubOrg: 'https://github.com/nodebudget',
   repoUrl: 'https://github.com/nodebudget/nodebudget-studio',
   author: 'NodeBudget Studio',
-  updated: '2026-12-03',
+  updated: '2026-12-04',
 };
 
 export const CATEGORIES = [
@@ -22,6 +24,7 @@ export const CATEGORIES = [
 ];
 
 export const DEMOS = [
+  ...VOXEL_DEMOS,
   {
     slug: 'chengdu-roam',
     featured: true,

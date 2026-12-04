@@ -123,3 +123,96 @@ test('shared pages render bilingual controls and native light-dismiss dialogs', 
   }
   assert.match(read('assets/studio.js'), /if \(!\('closedBy' in HTMLDialogElement\.prototype\)\)/);
 });
+
+test('builds the three editorial routes with all prototype artwork and scoped assets', () => {
+  for (const file of [
+    'card-moss-circuit', 'card-tiny-foundry', 'card-paper-signal', 'feature-automate',
+    'feature-islets', 'feature-airship', 'about-hero-camp', 'about-team-systems',
+    'about-team-art', 'about-team-tools', 'collection-experiments', 'about-oss-crystal',
+  ]) {
+    const path = `${file}.webp`;
+    assert.ok(readFileSync(resolve(DIST, 'media/studio', path)).equals(readFileSync(resolve(STUDIO_MEDIA, path))), `Artwork differs: ${path}`);
+  }
+
+  const routes = [['games/', 'games'], ['games/cloudward-isle/', 'cloudward'], ['about/', 'about']];
+  for (const [path, stylesheet] of routes) {
+    const page = read(`${path}index.html`);
+    assert.ok(page.includes(`href="https://studio.nodebudget.dev/${path}"`));
+    assert.ok(page.includes(`/assets/${stylesheet}.css?v=20261204r1`));
+    for (const [, other] of routes.filter(([, name]) => name !== stylesheet)) {
+      assert.ok(!page.includes(`/assets/${other}.css`));
+    }
+    assert.equal([...page.matchAll(/fetchpriority="high"/g)].length, 1);
+    assert.doesNotMatch(page.match(/<img[^>]*fetchpriority="high"[^>]*>/)[0], /loading="lazy"/);
+    assert.match(page, /<dialog id="in-development" closedby="any" aria-labelledby="in-development-title"/);
+    assert.equal([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
+      .filter(([, url]) => url === `https://studio.nodebudget.dev/${path}`).length, 1);
+    assert.ok(read('llms.txt').includes(`https://studio.nodebudget.dev/${path}`));
+  }
+});
+
+test('catalog keeps prototypes honest and links both fully playable games', () => {
+  const page = read('games/index.html');
+  const cards = [...page.matchAll(/<article class="catalog-game[^]*?<\/article>/g)].map(([html]) => html);
+  const titles = ['Cloudward Isle', 'Lumen Rail', 'Echo Graph', 'Moss Circuit', 'Tiny Foundry', 'Paper Signal', 'Chengdu Roam', 'Sky Haven'];
+  assert.equal(cards.length, titles.length);
+  for (const [index, title] of titles.entries()) {
+    assert.ok(cards[index].includes(`data-title-en="${title}"`));
+    const status = index < 3 || index >= 6 ? 'playable' : index === 5 ? 'experiment' : 'development';
+    assert.ok(cards[index].includes(`data-game="${status}"`));
+  }
+  for (const card of cards.slice(3, 6)) assert.match(card, /data-open-dialog="in-development"/);
+  for (const [index, slug] of ['cloudward-isle', 'lumen-rail', 'echo-graph', 'chengdu-roam', 'sky-haven'].entries()) {
+    const cardIdx = index < 3 ? index : index + 3;
+    assert.ok(cards[cardIdx].includes(`href="/games/${slug}/"`));
+  }
+  for (const name of ['All', 'Web Playables', 'In Development', 'Released', 'Experiments', 'Collections', 'Mini Labs']) {
+    assert.ok(page.includes(`>${name}<`));
+  }
+  assert.match(page, /"@type":"CollectionPage"/);
+  assert.match(page, /<dialog id="mini-labs" closedby="any"/);
+  assert.match(page, /data-catalog-view="list"/);
+});
+
+test('Cloudward showcases gameplay plans and mounts the playable WebGL iframe', () => {
+  const page = read('games/cloudward-isle/index.html');
+  for (const content of ['Build Your Floating Home', 'Automate Tiny Systems', 'Explore Side Islets', 'Airship Expeditions', 'Devlog #12', 'Devlog #11', 'Devlog #10', 'Playable Now · Instant Browser WebGL']) {
+    assert.ok(page.includes(content), content);
+  }
+  assert.equal([...page.matchAll(/data-lightbox-src=/g)].length, 5);
+  assert.match(page, /<dialog id="shot-lightbox" class="lightbox" closedby="any"/);
+  assert.match(page, /"@type":"VideoGame"/);
+  assert.match(page, /"@type":"BreadcrumbList"/);
+  assert.match(page, /data-src-default="\/play\/cloudward-isle\/index\.html"/);
+});
+
+test('About publishes the complete studio story and bilingual milestones', () => {
+  const page = read('about/index.html');
+  for (const content of ['Our Story', 'The Principles That Guide Us.', 'Systems Over Spectacle', 'Small, Focused Worlds',
+    'Experiment &amp; Iterate', 'Open &amp; Collaborative', 'Playful &amp; Human',
+    'Game &amp; Systems', 'Art &amp; Worldbuilding', 'Tools &amp; Engineering', 'Open Source &amp; Collaboration', 'Join Our Community']) {
+    assert.ok(page.includes(content), content);
+  }
+  assert.deepEqual([...page.matchAll(/<time datetime="(\d{4})">/g)].map((match) => match[1]), ['2021', '2022', '2023', '2024', '2025']);
+  assert.match(page, /"@type":"AboutPage"/);
+});
+
+test('homepage unlocks all three featured cover games while preserving navigation', () => {
+  const home = read('index.html');
+  assert.match(home, /href="\/games\/".*Explore Our Games/);
+  for (const slug of ['cloudward-isle', 'lumen-rail', 'echo-graph', 'chengdu-roam', 'sky-haven']) {
+    assert.match(home, new RegExp(`href="/games/${slug}/"`));
+  }
+  assert.match(home, /<a class="trailer" href="\/games\/cloudward-isle\/"/);
+  assert.doesNotMatch(home, /data-open-dialog="in-development"[^>]*data-subject-en="(Cloudward Isle|Lumen Rail|Echo Graph)"/);
+  for (const [slug, entry] of [
+    ['lumen-rail', 'index.html'],
+    ['echo-graph', 'index.html'],
+    ['chengdu-roam', 'city.html'],
+    ['sky-haven', 'index.html'],
+  ]) {
+    const gPage = read(`games/${slug}/index.html`);
+    assert.match(gPage, /<a href="\/games\/">← /);
+    assert.match(gPage, new RegExp(`data-src-default="/play/${slug}/${entry.replace('.', '\\.')}"`));
+  }
+});

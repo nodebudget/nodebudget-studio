@@ -1,10 +1,56 @@
 import { DEMOS, SITE } from '../data/demos.js';
-import { UPCOMING } from '../data/upcoming.js';
 import { renderPage } from './layout.js';
 import { bi, esc, localizedLabel } from './ui.js';
 import { icon } from './icons.js';
 
-const liveGames = [
+function mapDemoCard(card) {
+  const demo = DEMOS.find(({ slug }) => slug === card.slug);
+  return {
+    ...card,
+    cover: demo.cover,
+    width: demo.coverWidth,
+    height: demo.coverHeight,
+    href: `/games/${card.slug}/`,
+  };
+}
+
+const featuredCoverGames = [
+  {
+    slug: 'cloudward-isle',
+    title: ['Cloudward Isle', '云上浮岛'],
+    tags: ['Build · Manage · Explore', '建造 · 经营 · 探索'],
+    description: [
+      'A 3D voxel sky-island management game. Grow your floating home, design automated production, and set out on airship expeditions.',
+      '在 3D 体素浮岛上扩建家园，设计自动化生产线，驾驶飞艇开启远征。',
+    ],
+    quick: ['3D voxel sky-island builder', '3D 体素浮岛建造'],
+    badge: ['★ FEATURED · ▶ PLAYABLE', '★ 精选 · ▶ 可玩'],
+  },
+  {
+    slug: 'lumen-rail',
+    title: ['Lumen Rail', '流光铁路'],
+    tags: ['Build · Automate · Relax', '建造 · 自动化 · 放松'],
+    description: [
+      'A cozy logistics builder about charming trains, resource networks, and living landscapes.',
+      '铺设铁轨，调度可爱的小火车，在生机盎然的风景中搭建资源网络。',
+    ],
+    quick: ['Cozy 3D train logistics sim', '治愈系 3D 铁路调度'],
+    badge: ['▶ PLAYABLE', '▶ 可玩'],
+  },
+  {
+    slug: 'echo-graph',
+    title: ['Echo Graph', '回声图谱'],
+    tags: ['Puzzle · Exploration · Narrative', '解谜 · 探索 · 叙事'],
+    description: [
+      'A serene puzzle adventure in a mysterious data ruin. Reconstruct lost memories and uncover a quieter truth.',
+      '在神秘的数据遗迹中展开一场静谧的解谜冒险，拼回失落的记忆，找出掩藏的真相。',
+    ],
+    quick: ['3D puzzle & memory ruin', '3D 信号图谱解谜'],
+    badge: ['▶ PLAYABLE', '▶ 可玩'],
+  },
+].map(mapDemoCard);
+
+const moreLiveGames = [
   {
     slug: 'chengdu-roam',
     title: ['Chengdu Roam', '蓉城漫游'],
@@ -14,6 +60,7 @@ const liveGames = [
       '在手绘 3D 成都自由驾车、攀爬和漫游，从天府广场一路逛到春熙路与大慈寺。',
     ],
     quick: ['3D open-world Chengdu sandbox', '3D 成都开放世界'],
+    badge: ['▶ PLAYABLE', '▶ 可玩'],
   },
   {
     slug: 'sky-haven',
@@ -24,21 +71,13 @@ const liveGames = [
       '经营有细腻光影的 3D 微体素浮岛与怪兽公寓，触发三倍连击、抽取遗物，再乘飞艇远征。',
     ],
     quick: ['3D micro-voxel sky island condo', '3D 微体素浮岛公寓'],
-  },
-].map((card) => {
-  const demo = DEMOS.find(({ slug }) => slug === card.slug);
-  return {
-    ...card,
-    cover: demo.cover,
-    width: demo.coverWidth,
-    height: demo.coverHeight,
-    href: `/games/${card.slug}/`,
     badge: ['▶ PLAYABLE', '▶ 可玩'],
-  };
-});
+  },
+].map(mapDemoCard);
 
-const [cloudward] = UPCOMING;
-const [chengdu] = liveGames;
+const [cloudward] = featuredCoverGames;
+const [chengdu] = moreLiveGames;
+const quickGames = [...featuredCoverGames, chengdu];
 const play = icon('play');
 const title = ['Small Systems, Big Little Worlds.', '精巧系统，微缩大世界。'];
 const subtitle = [
@@ -70,7 +109,7 @@ function renderCard(game) {
 }
 
 const liveSlideCards = [
-  ...liveGames,
+  ...moreLiveGames,
   {
     title: ['Mini Labs', '迷你实验室'],
     tags: ['Interactive · AI · Browser', '互动工具 · AI · 浏览器'],
@@ -114,15 +153,15 @@ export function renderHome() {
         <h1 id="home-title">${bi('Small Systems,', '精巧系统，')}<span class="hero-accent">${bi('Big Little Worlds.', '微缩大世界。')}</span></h1>
         <p>${bi(...subtitle)}</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="/#featured-games">${play} ${bi('Explore Our Games', '探索我们的游戏')}</a>
+          <a class="btn btn-primary" href="/games/">${play} ${bi('Explore Our Games', '探索我们的游戏')}</a>
           <a class="btn btn-ghost" href="/about/">${bi('About the Studio', '关于工作室')}</a>
         </div>
       </div>
-      <button type="button" class="trailer" ${developmentTrigger(cloudward)}>
+      <a class="trailer" href="${cloudward.href}" ${localizedLabel('Play Cloudward Isle now', '立即试玩云上浮岛')}>
         <span class="trailer-thumb">${cover(cloudward, false)}<span class="trailer-play">${play}</span></span>
         <span class="trailer-copy"><strong>${bi(...cloudward.title)}</strong><small>${bi('A 3D voxel sky-island builder', '3D 体素浮岛建造游戏')}</small></span>
-        <span class="trailer-watch">${play}${bi('Watch Trailer', '观看预告')} <time datetime="PT1M49S">1:49</time></span>
-      </button>
+        <span class="trailer-watch">${play}${bi('Play Now', '立即试玩')} <time>${bi('WebGL · Live', '在线直玩')}</time></span>
+      </a>
     </div>
   </section>
 
@@ -141,12 +180,12 @@ export function renderHome() {
       </div>
     </header>
     <div id="game-track" class="game-track" tabindex="0" role="group" ${localizedLabel('Game cards', '游戏卡片')}>
-      ${slide(UPCOMING, ['Upcoming games, 1 of 2', '开发中的游戏，第 1 组，共 2 组'])}
-      ${slide(liveSlideCards, ['Playable games, 2 of 2', '可玩的游戏，第 2 组，共 2 组'], 'game-slide-live')}
+      ${slide(featuredCoverGames, ['Featured playable games, 1 of 2', '精选可玩游戏，第 1 组，共 2 组'])}
+      ${slide(liveSlideCards, ['More playable games, 2 of 2', '更多可玩游戏，第 2 组，共 2 组'], 'game-slide-live')}
     </div>
     <div class="game-dots">
-      <button type="button" data-games-page="0" aria-controls="game-track" aria-current="true" ${localizedLabel('Show upcoming games', '查看开发中的游戏')}></button>
-      <button type="button" data-games-page="1" aria-controls="game-track" ${localizedLabel('Show playable games', '查看可玩的游戏')}></button>
+      <button type="button" data-games-page="0" aria-controls="game-track" aria-current="true" ${localizedLabel('Show featured playable games', '查看精选可玩游戏')}></button>
+      <button type="button" data-games-page="1" aria-controls="game-track" ${localizedLabel('Show more playable games', '查看更多可玩游戏')}></button>
     </div>
     <p class="visually-hidden" data-games-status role="status"></p>
   </section>
@@ -155,14 +194,14 @@ export function renderHome() {
     <div class="quick-heading">${icon('browser')}<h2 id="quick-title">${bi('Playable in Browser', '浏览器即开即玩')}</h2></div>
     <p class="quick-intro">${bi('Try select games instantly — no download, just play.', '精选游戏，打开就能玩，无需下载。')}</p>
     <div class="quick-list">
-      ${liveGames.map(quickLink).join('')}
+      ${quickGames.map(quickLink).join('')}
       <button class="quick-item" type="button" data-open-dialog="mini-labs">
         <span class="quick-thumb quick-cube">${icon('cube')}</span>
         <span><strong>${bi('Mini Labs', '迷你实验室')}</strong><small>${bi('Interactive AI & dev sandboxes', '互动 AI 与开发工具')}</small></span>
         <span class="quick-play" aria-hidden="true">${play}</span>
       </button>
     </div>
-    <a class="btn btn-primary" href="${chengdu.href}">${bi('Play Now ↗', '立即开玩 ↗')}</a>
+    <a class="btn btn-primary" href="${cloudward.href}">${bi('Play Now ↗', '立即开玩 ↗')}</a>
   </section>
 
   <section class="wrap philosophy" aria-labelledby="philosophy-title">

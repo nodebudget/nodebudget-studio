@@ -9,7 +9,7 @@ function dialog(id, title, content) {
   </dialog>`;
 }
 
-export function renderStudioDialogs(homepage) {
+export function renderStudioDialogs(includeLabs) {
   const development = dialog('in-development', bi('In Development', '正在开发中'), `
     <p class="dialog-subject" data-dialog-subject>${bi('Dev Journal', '开发日志')}</p>
     <p data-development-note="journal">${bi('The Dev Journal is coming soon. Check back for notes on how we build our games.', '开发日志即将上线，欢迎回来看看我们是怎么做游戏的。')}</p>
@@ -26,7 +26,7 @@ export function renderStudioDialogs(homepage) {
       <a class="btn btn-primary" href="/feed.xml">${bi('Subscribe via RSS', '订阅 RSS')}</a>
       <a class="btn btn-ghost" href="${esc(SITE.githubOrg)}" target="_blank" rel="noopener">GitHub ↗</a>
     </div>`);
-  const labs = homepage ? dialog('mini-labs', bi('Mini Labs', '迷你实验室'), `
+  const labs = includeLabs ? dialog('mini-labs', bi('Mini Labs', '迷你实验室'), `
     <ul class="lab-list">${DEMOS.filter((demo) => demo.kind === 'external').map((demo) => `
       <li><a href="${esc(demo.externalUrl)}" target="_blank" rel="noopener">${bi(demo.titleEn, demo.titleZh)} <span aria-hidden="true">↗</span></a></li>`).join('')}
     </ul>`) : '';

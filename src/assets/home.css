@@ -69,6 +69,8 @@
   background: linear-gradient(105deg, rgba(156,151,179,0.55), rgba(35,36,44,0.74));
   backdrop-filter: blur(13px);
   box-shadow: 0 8px 30px rgba(12,13,17,0.25);
+  color: var(--ink);
+  text-decoration: none;
 }
 .trailer:hover { border-color: rgba(255,255,255,0.38); }
 .trailer-thumb { position: relative; display: grid; place-items: center; width: 3.05em; aspect-ratio: 1.13; overflow: hidden; border-radius: 0.47em; flex: none; }
@@ -205,7 +207,7 @@
 .quick-heading > .icon { font-size: 1.7em; color: var(--accent); }
 .quick-heading h2 { margin: 0; font-size: inherit; white-space: nowrap; }
 .quick-intro { padding-inline-start: clamp(0.65rem, 1.23vw, 1.15rem); border-inline-start: 1px solid rgba(255,255,255,0.25); color: #dbdbdd; font-size: clamp(0.64rem, 0.8vw, 0.81rem); line-height: 1.22; }
-.quick-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 0.72vw, 0.9rem); }
+.quick-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: clamp(0.5rem, 0.72vw, 0.9rem); }
 .quick-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -283,7 +285,7 @@
   border: 1px solid rgba(228,219,255,0.29);
   border-radius: 20px;
   overflow: hidden;
-  background: url("/assets/community-clouds.svg?v=20261203r2") center / 100% 100% no-repeat,
+  background: url("/assets/community-clouds.svg?v=20261204r1") center / 100% 100% no-repeat,
     linear-gradient(110deg, #262448 0%, #292538 39%, #3b3374 77%, #524494 100%);
 }
 .community-heading { display: flex; align-items: center; gap: clamp(0.64rem, 1.45vw, 1.45rem); }

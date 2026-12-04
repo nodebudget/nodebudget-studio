@@ -5,7 +5,11 @@ import { DEMOS, SITE } from '../src/data/demos.js';
 import { brandMark } from '../src/templates/icons.js';
 import { renderHome } from '../src/templates/home.js';
 import { renderDemoPage } from '../src/templates/demoPage.js';
-import { render404, renderAbout } from '../src/templates/about.js';
+import { renderAbout } from '../src/templates/about.js';
+import { render404 } from '../src/templates/missing.js';
+import { renderGamesCatalog } from '../src/templates/gamesCatalog.js';
+import { renderCloudwardPage } from '../src/templates/cloudwardPage.js';
+import { catalog, islandPath } from '../src/data/catalog.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(ROOT, 'dist');
@@ -32,11 +36,13 @@ writeOut('favicon.svg', brandMark.replace('<svg', '<svg xmlns="http://www.w3.org
 const canonicalUrls = ['/'];
 writeOut('index.html', renderHome());
 writeOut('about/index.html', renderAbout());
-canonicalUrls.push('/about/');
+writeOut('games/index.html', renderGamesCatalog());
+writeOut('games/cloudward-isle/index.html', renderCloudwardPage());
+canonicalUrls.push('/about/', '/games/', islandPath);
 writeOut('404.html', render404());
 
 for (const demo of DEMOS) {
-  if (demo.kind !== 'iframe') continue;
+  if (demo.kind !== 'iframe' || demo.slug === 'cloudward-isle') continue;
   writeOut(`games/${demo.slug}/index.html`, renderDemoPage(demo));
   canonicalUrls.push(`/games/${demo.slug}/`);
 }
@@ -48,7 +54,8 @@ writeOut(
 );
 
 // 5. sitemap.xml
-const sitemapEntries = canonicalUrls
+const uniqueUrls = [...new Set(canonicalUrls)];
+const sitemapEntries = uniqueUrls
   .map(
     (path) => `  <url>
     <loc>${SITE.url}${path}</loc>
@@ -101,6 +108,11 @@ const llmsLines = [
   `Parent Engineering Site: ${SITE.parentUrl}/`,
   `GitHub Organization: ${SITE.githubOrg}`,
   '',
+  '## Explore the Studio',
+  `- [Playable Worlds](${SITE.url}/games/): Browse the full games directory, playable releases, and prototypes.`,
+  `- [Cloudward Isle](${SITE.url}${islandPath}): Playable now. ${catalog[0].description[0]}`,
+  `- [About NodeBudget Studio](${SITE.url}/about/): Studio story, principles, milestones, and team.`,
+  '',
   '## Featured Playable Works',
   ...DEMOS.map((d) => {
     const url = d.kind === 'iframe' ? `${SITE.url}/games/${d.slug}/` : d.externalUrl;
@@ -116,4 +128,4 @@ const llmsLines = [
 ];
 writeOut('llms.txt', llmsLines.join('\n'));
 
-console.log(`Built ${SITE.name} -> ${DIST} (${canonicalUrls.length} canonical URLs, ${DEMOS.length} catalog works)`);
+console.log(`Built ${SITE.name} -> ${DIST} (${uniqueUrls.length} canonical URLs, ${catalog.length} catalog games)`);
