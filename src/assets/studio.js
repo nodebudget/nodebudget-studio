@@ -142,12 +142,42 @@
     settle();
   }
 
+  // Zero-cookie privacy-first player telemetry beacon (/t/e -> 204)
+  function sendStudioBeacon(ev, meta = '') {
+    try {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('nb_internal') === '1') return;
+      let src = qs.get('utm_source') || qs.get('src') || '';
+      if (!src && document.referrer) {
+        try {
+          const refHost = new URL(document.referrer).hostname.toLowerCase();
+          if (refHost && refHost !== location.hostname.toLowerCase()) src = refHost;
+        } catch { /* ignore invalid referrer */ }
+      }
+      const params = new URLSearchParams({
+        ev,
+        p: location.pathname || '/',
+        ...(src ? { src } : {}),
+        ...(meta ? { m: meta } : {}),
+      });
+      const url = `/t/e?${params.toString()}`;
+      if (navigator.sendBeacon) navigator.sendBeacon(url);
+      else fetch(url, { method: 'GET', keepalive: true, credentials: 'omit' }).catch(() => {});
+    } catch { /* telemetry must never block gameplay */ }
+  }
+  sendStudioBeacon('lp_view');
+
   // Click-to-play game facade
   const stage = document.getElementById('game-stage');
   const reload = document.getElementById('btn-reload');
   let activeSrc;
 
-  function mountIframe(src) {
+  function resolveGameSlug(src = '') {
+    const m = String(src || location.pathname).match(/\/(?:play|games)\/([a-z0-9_-]+)/i);
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  function mountIframe(src, isReload = false) {
     activeSrc = src;
     const iframe = document.createElement('iframe');
     iframe.src = src;
@@ -162,23 +192,25 @@
     stage.replaceChildren(iframe);
     reload.hidden = false;
     iframe.focus();
+    sendStudioBeacon(isReload ? 'game_reload' : 'game_launch', resolveGameSlug(src));
   }
 
   for (const button of document.querySelectorAll('[data-launch-game]')) {
     button.addEventListener('click', () => {
       const src = button.dataset.playSrc || stage.getAttribute(`data-src-${root.dataset.lang}`) || stage.dataset.srcDefault;
-      if (src) mountIframe(src);
+      if (src) mountIframe(src, false);
     });
   }
 
   reload?.addEventListener('click', () => {
-    if (activeSrc) mountIframe(activeSrc);
+    if (activeSrc) mountIframe(activeSrc, true);
   });
 
   document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
     } else {
+      sendStudioBeacon('game_fullscreen', resolveGameSlug(activeSrc));
       stage.requestFullscreen?.().catch(() => {});
     }
   });
